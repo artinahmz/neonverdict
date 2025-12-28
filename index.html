@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEON VERDICT: PERFECT ALIGNMENT</title>
+    <style>
+        /* =========================================
+           1. RESET & FONTS
+           ========================================= */
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;600&family=Oswald:wght@500;700&display=swap');
+
+        :root {
+            --primary: #ffffff;
+            --accent: #3b82f6; /* Blue */
+            --danger: #ef4444; /* Red */
+            --dark: #050505;
+            --panel: rgba(12, 12, 14, 0.95);
+            --font-head: 'Oswald', sans-serif;
+            --font-body: 'Manrope', sans-serif;
+        }
+
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--dark); color: var(--primary);
+            font-family: var(--font-body); 
+            overflow: hidden; 
+            width: 100vw; height: 100vh;
+        }
+
+        /* =========================================
+           2. MAIN VIEWPORT (The Container)
+           ========================================= */
+        #viewport {
+            position: relative; 
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            background: #000;
+        }
+
+        /* Background Layer */
+        #bg-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            transition: opacity 0.8s ease-in-out;
+            z-index: 1; filter: brightness(0.65);
+            animation: breathe 40s infinite alternate ease-in-out;
+        }
+        @keyframes breathe { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+        /* Character Layer - PERFECTLY CENTERED */
+        #char-layer {
+            position: absolute;
+            bottom: 0; left: 50%;
+            transform: translateX(-50%) translateY(20px); /* Start slightly down */
+            height: 85vh; /* Safe height */
+            max-width: 90%;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.8));
+        }
+        .char-visible { 
+            opacity: 1 !important; 
+            transform: translateX(-50%) translateY(0) !important; 
+        }
+
+        /* Cinematic Bars */
+        .cine-bar {
+            position: absolute; left: 0; width: 100%; height: 5vh;
+            background: #000; z-index: 10; pointer-events: none;
+        }
+        .bar-top { top: 0; }
+
+        /* Vignette Overlay */
+        .vignette {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, transparent 40%, #000 130%);
+            z-index: 8; pointer-events: none;
+        }
+
+        /* =========================================
+           3. UI PANEL (Bottom Area)
+           ========================================= */
+        #ui-layer {
+            position: relative; z-index: 20; 
+            width: 100%;
+            min-height: 35vh; /* Fixed minimum height */
+            background: linear-gradient(to top, #000 95%, transparent 100%);
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: flex-end; /* Align content to bottom */
+            padding: 20px 20px 40px 20px;
+        }
+
+        #speaker-label {
+            font-family: var(--font-head); font-size: 1rem; color: var(--accent);
+            text-transform: uppercase; letter-spacing: 3px; margin-bottom: 15px;
+            border-bottom: 2px solid var(--accent); padding-bottom: 5px;
+            text-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        #text-display {
+            font-size: 1.2rem; line-height: 1.6; text-align: center;
+            max-width: 900px; width: 95%; color: #eee;
+            text-shadow: 0 2px 4px #000; margin-bottom: 30px;
+            min-height: 60px; font-weight: 300;
+        }
+
+        /* Button Grid - PERFECTLY CENTERED */
+        #choices-box {
+            display: flex; 
+            gap: 15px; 
+            justify-content: center; /* Center horizontally */
+            align-items: center; 
+            width: 100%; 
+            flex-wrap: wrap; /* Allow wrapping on mobile */
+        }
+
+        .choice-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ddd; 
+            padding: 16px 30px;
+            min-width: 200px; /* Consistent width */
+            max-width: 400px;
+            font-family: var(--font-body); font-weight: 700; font-size: 0.9rem;
+            text-transform: uppercase; letter-spacing: 1px;
+            cursor: pointer; transition: all 0.2s ease;
+            text-align: center; border-radius: 2px;
+            flex-grow: 1; /* Buttons fill space evenly */
+        }
+        .choice-btn:hover {
+            background: #fff; color: #000; border-color: #fff;
+            transform: translateY(-2px); box-shadow: 0 5px 20px rgba(255,255,255,0.2);
+        }
+
+        /* =========================================
+           4. TOP HUD (Fixed Alignment)
+           ========================================= */
+        #hud-top {
+            position: absolute; top: 0; left: 0; width: 100%; height: 80px; 
+            z-index: 50;
+            display: flex; 
+            justify-content: space-between; /* Push items to edges */
+            align-items: center; /* Vertically center */
+            padding: 0 40px; 
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+            pointer-events: none; /* Let clicks pass through empty space */
+        }
+
+        .hud-stats { 
+            display: flex; gap: 30px; 
+            font-size: 0.9rem; color: #aaa; letter-spacing: 2px; font-family: var(--font-head);
+        }
+        .hud-val { color: #fff; font-weight: 700; margin-left: 8px; }
+
+        .sys-btn {
+            pointer-events: auto; /* Re-enable clicks for button */
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: #fff; padding: 8px 20px; font-family: var(--font-head);
+            cursor: pointer; font-size: 0.8rem; letter-spacing: 2px; transition: 0.2s;
+        }
+        .sys-btn:hover { background: #fff; color: #000; }
+
+        /* Timer Bar */
+        #timer-line {
+            position: absolute; top: 0; left: 0; height: 4px; background: var(--danger);
+            width: 0%; z-index: 60; 
+            box-shadow: 0 0 10px var(--danger);
+        }
+
+        /* Notifications */
+        #toast-container { position: absolute; top: 90px; left: 40px; z-index: 110; }
+        .toast {
+            background: rgba(0,0,0,0.95); border-left: 3px solid var(--accent);
+            padding: 12px 25px; margin-bottom: 10px; color: #fff;
+            font-size: 0.8rem; letter-spacing: 1px; animation: slideIn 0.4s;
+        }
+        @keyframes slideIn { from{opacity:0; transform:translateX(-30px)} to{opacity:1; transform:translateX(0)} }
+
+        /* =========================================
+           5. MENUS (Overlays)
+           ========================================= */
+        .overlay-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #050505; z-index: 1000; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.5s; padding: 20px;
+        }
+        .hidden { opacity: 0; pointer-events: none; }
+        .gone { display: none !important; }
+
+        .title-main {
+            font-family: var(--font-head); font-size: 3.5rem; letter-spacing: 8px;
+            color: #fff; margin-bottom: 10px; text-transform: uppercase; text-align: center;
+            background: linear-gradient(to bottom, #ffffff, #999999);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .title-sub { color: var(--accent); letter-spacing: 5px; font-size: 0.9rem; margin-bottom: 60px; text-align: center; }
+
+        .menu-btn {
+            background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #ccc;
+            padding: 18px 50px; font-size: 1rem; font-family: var(--font-head);
+            text-transform: uppercase; letter-spacing: 3px; margin: 10px;
+            cursor: pointer; transition: 0.4s; width: 100%; max-width: 350px;
+        }
+        .menu-btn:hover:not(:disabled) { border-color: #fff; background: #fff; color: #000; transform: scale(1.05); }
+        .menu-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* Sliders & Results */
+        .setting-row { margin: 20px 0; text-align: center; width: 100%; max-width: 300px; }
+        input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+        
+        .stat-bar-container { width: 100%; max-width: 500px; margin: 15px 0; }
+        .stat-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem; color: #ccc; }
+        .stat-track { width: 100%; height: 6px; background: #222; border-radius: 3px; }
+        .stat-fill { height: 100%; background: var(--accent); border-radius: 3px; width: 0%; transition: width 1.5s ease-out; }
+
+        @media (max-width: 768px) {
+            .title-main { font-size: 2.5rem; letter-spacing: 5px; }
+            #char-layer { height: 65vh; bottom: 0; }
+            #text-display { font-size: 1rem; }
+            .choice-btn { padding: 14px; font-size: 0.85rem; width: 100%; }
+            #hud-top { padding: 0 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgm" loop></audio>
+    <audio id="sfx"></audio>
+
+    <div id="main-menu" class="overlay-screen">
+        <div class="title-main">Neon Verdict</div>
+        <div class="title-sub">DEFINITIVE EDITION</div>
+        <button class="menu-btn" onclick="Game.newGame()">New Game</button>
+        <button id="btn-continue" class="menu-btn" onclick="Game.loadGame()" disabled>Continue</button>
+        <button class="menu-btn" onclick="UI.toggleSettings(true)">Settings</button>
+    </div>
+
+    <div id="settings-menu" class="overlay-screen hidden">
+        <div class="title-main" style="font-size: 3rem;">PAUSED</div>
+        <div class="setting-row">
+            <span style="color:#aaa; font-size:0.8rem; letter-spacing:2px;">AUDIO VOLUME</span>
+            <input type="range" min="0" max="1" step="0.1" value="0.5" oninput="Audio.setVol(this.value)">
+        </div>
+        <div class="setting-row">
+            <span style="color:#aaa; font-size:0.8rem; letter-spacing:2px;">TEXT SPEED</span>
+            <input type="range" min="10" max="80" step="10" value="30" oninput="Game.settings.textSpeed = this.value">
+        </div>
+        <button class="menu-btn" style="margin-top: 40px;" onclick="UI.toggleSettings(false)">Resume</button>
+        <button class="menu-btn" style="border-color: var(--danger); color: var(--danger);" onclick="location.reload()">Exit</button>
+    </div>
+
+    <div id="results-screen" class="overlay-screen hidden">
+        <div class="title-main" style="font-size: 2.5rem;">EPISODE COMPLETE</div>
+        <div class="title-sub">GLOBAL STATISTICS</div>
+        <div id="results-content" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
+        <button class="menu-btn" style="margin-top: 40px;" onclick="location.reload()">Main Menu</button>
+    </div>
+
+    <div id="viewport">
+        <div id="hud-top">
+            <div class="hud-stats">
+                <div>HP <span id="val-hp" class="hud-val">100</span></div>
+                <div>CREDITS <span id="val-cr" class="hud-val">50</span></div>
+            </div>
+            <button class="sys-btn" onclick="UI.toggleSettings(true)">PAUSE</button>
+        </div>
+
+        <div id="timer-line"></div>
+        <div id="toast-container"></div>
+
+        <div id="bg-layer"></div>
+        <div class="vignette"></div>
+        <div class="cine-bar bar-top"></div>
+        <img id="char-layer" src="" alt="Character">
+
+        <div id="ui-layer">
+            <div id="speaker-label"></div>
+            <div id="text-display"></div>
+            <div id="choices-box"></div>
+        </div>
+    </div>
+
+<script>
+/* =========================================
+   SYSTEM CORE (Logic & Engine)
+   ========================================= */
+const Audio = {
+    bgm: document.getElementById('bgm'),
+    sfx: document.getElementById('sfx'),
+    playMusic(src) {
+        if(!src || this.bgm.src.includes(src)) return;
+        this.bgm.src = src; this.bgm.volume = 0;
+        this.bgm.play().catch(()=>{});
+        let vol = 0;
+        const fade = setInterval(() => { if(vol<0.5) {vol+=0.05; this.bgm.volume=vol;} else clearInterval(fade); }, 200);
+    },
+    playSfx(src) { if(!src) return; this.sfx.src = src; this.sfx.volume = 0.6; this.sfx.play().catch(()=>{}); },
+    setVol(val) { this.bgm.volume = val; }
+};
+
+const UI = {
+    toggleSettings(show) { document.getElementById('settings-menu').classList.toggle('hidden', !show); },
+    
+    notify(msg) {
+        const con = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast'; el.innerText = `● ${msg}`;
+        con.appendChild(el); setTimeout(() => { el.style.opacity='0'; setTimeout(()=>el.remove(),500); }, 4000);
+    },
+    
+    updateHUD(s) {
+        document.getElementById('val-hp').innerText = s.hp + "%";
+        document.getElementById('val-cr').innerText = s.credits;
+    },
+    
+    renderScene(data) {
+        // 1. Background
+        const bg = document.getElementById('bg-layer');
+        bg.style.backgroundImage = `url('${data.bg}')`;
+        
+        // 2. Character (Reset Animation)
+        const char = document.getElementById('char-layer');
+        char.classList.remove('char-visible'); // Reset
+        
+        if(data.char) { 
+            char.src = data.char; 
+            // Delay adding visible class to trigger transition
+            setTimeout(() => char.classList.add('char-visible'), 50);
+        }
+
+        // 3. Text
+        document.getElementById('speaker-label').innerText = data.speaker || "NARRATOR";
+        const txt = document.getElementById('text-display');
+        txt.innerHTML = '';
+        document.getElementById('choices-box').innerHTML = '';
+
+        // 4. Typewriter
+        let i = 0; Game.isTyping = true;
+        function type() {
+            if(!Game.isTyping) { txt.innerHTML = data.text; UI.renderButtons(data.choices); return; }
+            if(i < data.text.length) { txt.innerHTML += data.text.charAt(i); i++; if(i%3===0) Audio.playSfx('type.mp3'); setTimeout(type, Game.settings.textSpeed); } 
+            else { Game.isTyping = false; UI.renderButtons(data.choices); }
+        }
+        txt.onclick = () => { Game.isTyping = false; };
+        type();
+    },
+    
+    renderButtons(choices) {
+        const box = document.getElementById('choices-box');
+        choices.forEach(c => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.innerText = c.text;
+            btn.onclick = () => Game.loadScene(c.next);
+            btn.onmouseenter = () => Audio.playSfx('click.mp3');
+            box.appendChild(btn);
+        });
+    },
+    
+    showResults(id) {
+        document.getElementById('results-screen').classList.remove('hidden');
+        const con = document.getElementById('results-content');
+        const stats = [
+            { id: "hero", label: "TRUE HERO", pct: 41 }, { id: "vigilante", label: "VIGILANTE", pct: 28 },
+            { id: "rogue", label: "ROGUE AGENT", pct: 19 }, { id: "kingpin", label: "KINGPIN", pct: 12 }
+        ];
+        let html = '';
+        stats.forEach(s => {
+            const mine = s.id === id;
+            html += `<div class="stat-bar-container"><div class="stat-header"><span>${mine?s.label+" [YOU]":s.label}</span><span>${s.pct}%</span></div><div class="stat-track"><div class="stat-fill" style="width:0%; background:${mine?'#3b82f6':'#555'}" data-w="${s.pct}%"></div></div></div>`;
+        });
+        con.innerHTML = html;
+        setTimeout(()=>document.querySelectorAll('.stat-fill').forEach(b=>b.style.width=b.getAttribute('data-w')), 500);
+    }
+};
+
+const Game = {
+    state: { hp: 100, credits: 50, flags: {}, scene: "START" },
+    settings: { textSpeed: 25 },
+    isTyping: false, timer: null,
+
+    newGame() { this.state = { hp: 100, credits: 50, flags: {}, scene: "START" }; document.getElementById('main-menu').classList.add('gone'); Audio.playMusic('music.mp3'); this.loadScene("START"); },
+    loadGame() { const s = localStorage.getItem('neonV2'); if(s) { this.state = JSON.parse(s); document.getElementById('main-menu').classList.add('gone'); Audio.playMusic('music.mp3'); this.loadScene(this.state.scene); } },
+    save() { localStorage.setItem('neonV2', JSON.stringify(this.state)); },
+    
+    loadScene(id) {
+        if(id === "RESULTS") { UI.showResults(this.state.flags.ending); return; }
+        if(id === "TITLE") { location.reload(); return; }
+        
+        this.state.scene = id; this.save();
+        const data = Story[id];
+        
+        if(data.hp) this.state.hp += data.hp;
+        if(data.credits) { this.state.credits += data.credits; UI.notify("CREDITS TRANSFERRED"); }
+        if(data.log) UI.notify(data.log);
+        if(data.flag) this.state.flags.ending = data.flag;
+
+        UI.updateHUD(this.state);
+        UI.renderScene(data);
+
+        // TIMER RESET FIX
+        const bar = document.getElementById('timer-line');
+        clearTimeout(this.timer);
+        
+        // 1. Reset (Force Reflow)
+        bar.style.transition = 'none';
+        bar.style.width = '100%';
+        void bar.offsetWidth; // Trigger reflow
+        
+        // 2. Animate
+        if(data.timeout) {
+            bar.style.transition = 'width 10s linear'; 
+            bar.style.width = '0%';
+            this.timer = setTimeout(() => this.loadScene(data.timeout), 10000);
+        } else { 
+            bar.style.width = '0%'; 
+        }
+    }
+};
+if(localStorage.getItem('neonV2')) document.getElementById('btn-continue').disabled = false;
+
+/* =========================================
+   STORY DATABASE (Verified Paths)
+   ========================================= */
+const Story = {
+    "START": {
+        bg: "bg_alley.jpg", char: "char_jax_scared.png", speaker: "Jax",
+        text: "The rain tastes like rust. Jax is backed against the dumpster, chest heaving. The Ares pistol in his hand is shaking violently. Rain mixes with the blood on his knuckles. \"Detective! You have to listen! Miller was selling us out! He drew on me... I had no choice!\"",
+        choices: [
+            { text: "Hide Jax [Trust]", next: "STREET_1" },
+            { text: "Arrest Jax [Duty]", next: "LAW_1" },
+            { text: "Kill & Loot [Greed]", next: "VILLAIN_1" }
+        ]
+    },
+
+    // PATH 1: STREET (The Loyalist)
+    "STREET_1": {
+        bg: "bg_alley.jpg", char: "char_jax_scared.png", speaker: "Detective",
+        text: "You grab him by the collar. \"Get in the dumpster. Now. Breathe a word and I'll bury you myself.\" Jax scrambles inside just as sirens wail.",
+        log: "LOYALTY ESTABLISHED",
+        choices: [{ text: "Compose Yourself", next: "STREET_2" }]
+    },
+    "STREET_2": {
+        bg: "bg_dumpster.jpg", char: "char_vargas_angry.png", speaker: "Lt. Vargas",
+        text: "Blue lights flood the alley. Vargas steps out, rain dripping from his trench coat. He keeps his hand on his service weapon. \"You're the only one standing, Detective. Where is he?\"",
+        choices: [
+            { text: "Lie: \"He jumped the fence.\"", next: "STREET_LIE" },
+            { text: "Aggressive: \"Why are you here so fast?\"", next: "STREET_AGG" }
+        ]
+    },
+    "STREET_LIE": {
+        bg: "bg_dumpster.jpg", char: "char_vargas_angry.png", speaker: "Lt. Vargas",
+        text: "Vargas shines his light on the fence. Unbroken dust. No mud tracks. He turns back, disgusted. \"Lying to a superior? Give me your badge. You're done.\"",
+        hp: -100, log: "CAREER TERMINATED",
+        choices: [{ text: "Accept Fate", next: "GAME_OVER_FIRED" }]
+    },
+    "STREET_AGG": {
+        bg: "bg_dumpster.jpg", char: "char_vargas_angry.png", speaker: "Detective",
+        text: "\"Miller drops dead and you show up in thirty seconds? That's fast, Vargas. Too fast.\" Vargas flinches. The accusation hangs in the air. Suddenly, his radio screams: \"ALL UNITS. OFFICER DOWN AT THE FOUNDRY.\"",
+        choices: [{ text: "Let him go", next: "STREET_3" }]
+    },
+    "STREET_3": {
+        bg: "bg_car.jpg", char: "char_jax_happy.png", speaker: "Jax",
+        text: "Vargas speeds off. You pull Jax from the trash. You're in your car now, speeding through the neon blur. \"Vargas went to the Foundry,\" Jax says, lighting a cigarette with shaking hands. \"It's a trap. Sterling's mercs are waiting.\"",
+        choices: [
+            { text: "Drive to Foundry", next: "STREET_FOUNDRY_ARRIVE" },
+            { text: "Interrogate Jax First", next: "STREET_INT" }
+        ]
+    },
+    "STREET_INT": {
+        bg: "bg_car.jpg", char: "char_jax_scared.png", speaker: "Jax",
+        text: "\"Okay! Okay! Miller had a drive! It has proof Sterling is rigging the election! That's why they killed him!\" He pulls a bloody chip from his pocket.",
+        log: "INTEL ACQUIRED",
+        choices: [{ text: "Speed up to Foundry", next: "STREET_FOUNDRY_ARRIVE" }]
+    },
+    "STREET_FOUNDRY_ARRIVE": {
+        bg: "bg_foundry.jpg", char: "", speaker: "Narrator",
+        text: "The Old Foundry. Smoke billows from the entrance. You see Vargas's cruiser, door open, lights spinning. Gunfire echoes inside.",
+        choices: [
+            { text: "Front Assault [Dangerous]", next: "STREET_ASSAULT" },
+            { text: "Stealth Entry [Tactical]", next: "STREET_STEALTH" }
+        ]
+    },
+    "STREET_ASSAULT": {
+        bg: "bg_foundry.jpg", char: "char_kane.png", speaker: "Mercenary",
+        text: "You kick down the door, guns blazing. You take down two guards, but a third catches you in the shoulder.",
+        hp: -40, log: "DAMAGE SUSTAINED",
+        choices: [{ text: "Find Vargas", next: "STREET_VARGAS_DYING" }]
+    },
+    "STREET_STEALTH": {
+        bg: "bg_foundry.jpg", char: "", speaker: "System",
+        text: "You flank through the ventilation shafts. You drop down behind the mercs, silencing them before they know you're there.",
+        choices: [{ text: "Secure Area", next: "STREET_VARGAS_DYING" }]
+    },
+    "STREET_VARGAS_DYING": {
+        bg: "bg_foundry.jpg", char: "char_vargas_hurt.png", speaker: "Lt. Vargas",
+        text: "He's pinned behind a crate, bleeding out. \"Sterling... he played us all. Get the drive... expose him.\" The mercs are regrouping for a final push.",
+        choices: [
+            { text: "Save Vargas [Risk Mission]", next: "ENDING_HERO" },
+            { text: "Chase the Leader [Revenge]", next: "ENDING_VIGILANTE" }
+        ]
+    },
+
+    // PATH 2: LAW (The Inside Man)
+    "LAW_1": {
+        bg: "bg_alley.jpg", char: "char_jax_scared.png", speaker: "Detective",
+        text: "\"Sorry, Jax. The law is the law.\" You kick his legs out and slap the cuffs on. He looks at you with pure betrayal. \"You're signing my death warrant!\"",
+        log: "RELATIONSHIP: HOSTILE",
+        choices: [{ text: "Radio Dispatch", next: "LAW_RIDE" }]
+    },
+    "LAW_RIDE": {
+        bg: "bg_car.jpg", char: "char_jax_scared.png", speaker: "Jax",
+        text: "The ride to the precinct is silent. Jax stares out the window. \"Captain Reed is on Sterling's payroll,\" he whispers. \"Don't give me to him.\"",
+        choices: [
+            { text: "Ignore him", next: "LAW_STATION" },
+            { text: "Ask for details", next: "LAW_INFO" }
+        ]
+    },
+    "LAW_INFO": {
+        bg: "bg_car.jpg", char: "char_jax_scared.png", speaker: "Jax",
+        text: "\"Project Omega. It's a surveillance AI. Reed uses it to blackmail judges. Miller found out.\"",
+        log: "SECRET UNLOCKED",
+        choices: [{ text: "Enter Station", next: "LAW_STATION" }]
+    },
+    "LAW_STATION": {
+        bg: "bg_precinct_hall.jpg", char: "char_captain.png", speaker: "Captain Reed",
+        text: "The precinct is buzzing. Reed intercepts you at booking. \"Good collar, Detective. We'll take him from here. Go file your report.\"",
+        choices: [
+            { text: "Obey Orders", next: "LAW_REPORT" },
+            { text: "Investigate Cell Block", next: "LAW_CELL" }
+        ]
+    },
+    "LAW_REPORT": {
+        bg: "bg_study.jpg", char: "", speaker: "Narrator",
+        text: "You sit at your desk. Something feels wrong. The cameras in the booking area are looped. You hear a muffled scream.",
+        choices: [{ text: "Run to Cells", next: "LAW_CELL" }]
+    },
+    "LAW_CELL": {
+        bg: "bg_holding_cell.jpg", char: "char_assassin.png", speaker: "Assassin",
+        text: "You burst into the holding area. The guards are gone. A cloaked figure stands in Jax's cell, a blade to his throat.",
+        timeout: "TIMEOUT_DEATH",
+        choices: [
+            { text: "Shoot [Fast Reflex]", next: "LAW_SHOOT" },
+            { text: "Negotiate [Stall]", next: "TIMEOUT_DEATH" }
+        ]
+    },
+    "LAW_SHOOT": {
+        bg: "bg_holding_cell.jpg", char: "char_jax_scared.png", speaker: "Jax",
+        text: "You drop the assassin with a clean headshot. Jax is sobbing. \"Reed let him in! You have to get me out!\"",
+        choices: [
+            { text: "Break Him Out [Go Rogue]", next: "ENDING_ROGUE" },
+            { text: "Wait for Reed", next: "LAW_FAIL" }
+        ]
+    },
+    "LAW_FAIL": {
+        bg: "bg_holding_cell.jpg", char: "char_captain.png", speaker: "Captain Reed",
+        text: "Reed enters with a squad of SWAT. \"You just killed an undercover agent, Detective. Drop the weapon.\"",
+        hp: -100,
+        choices: [{ text: "Game Over", next: "START" }]
+    },
+
+    // PATH 3: VILLAIN (The Heist)
+    "VILLAIN_1": {
+        bg: "bg_alley.jpg", char: "", speaker: "System",
+        text: "You pull the trigger. Jax slumps over. You search his pockets and find the 'Omega' Encryption Drive. Worth millions on the black market.",
+        log: "MORALITY: CORRUPT", credits: 500,
+        choices: [{ text: "Leave Scene", next: "VILLAIN_BAR" }]
+    },
+    "VILLAIN_BAR": {
+        bg: "bg_luxury_bar.jpg", char: "", speaker: "Narrator",
+        text: "The Velvet Lounge. VIP Section. You send an encrypted message to Councilman Sterling: 'I have the drive. 1 Million. Tonight.'",
+        choices: [{ text: "Drink and Wait", next: "VILLAIN_MEETING" }]
+    },
+    "VILLAIN_MEETING": {
+        bg: "bg_luxury_bar.jpg", char: "char_assassin.png", speaker: "Hit Squad",
+        text: "Sterling didn't send a negotiator. He sent a clean-up crew. The glass shatters as drones strafe the bar.",
+        choices: [
+            { text: "Return Fire", next: "VILLAIN_FIGHT" },
+            { text: "Flee through Kitchen", next: "GAME_OVER_COWARD" }
+        ]
+    },
+    "VILLAIN_FIGHT": {
+        bg: "bg_precinct_chaos.jpg", char: "", speaker: "System",
+        text: "You engage your Sandevistan. Time slows. You execute the three assassins before they hit the floor. You know where Sterling lives.",
+        hp: -20,
+        choices: [{ text: "Storm the Mansion", next: "VILLAIN_MANSION" }]
+    },
+    "VILLAIN_MANSION": {
+        bg: "bg_mansion.jpg", char: "char_sterling.png", speaker: "Councilman Sterling",
+        text: "You kick open the mahogany doors. Sterling is cowering behind his desk, offering you a briefcase of cash. \"Take it! Just leave me alive!\"",
+        choices: [
+            { text: "Kill & Take Empire", next: "ENDING_KINGPIN" },
+            { text: "Take Cash & Vanish", next: "ENDING_RICH" }
+        ]
+    },
+
+    // ENDINGS
+    "ENDING_HERO": {
+        bg: "bg_victory.jpg", speaker: "TRUE HERO",
+        text: "You dragged Vargas to safety and leaked the data. Reed and Sterling are in prison. You are the hero Night City deserves.",
+        flag: "hero", choices: [{ text: "View Report", next: "RESULTS" }]
+    },
+    "ENDING_VIGILANTE": {
+        bg: "bg_roof_sniper.jpg", speaker: "VIGILANTE",
+        text: "You let Vargas die to ensure the mission was a success. You operate from the shadows now. A necessary evil.",
+        flag: "vigilante", choices: [{ text: "View Report", next: "RESULTS" }]
+    },
+    "ENDING_ROGUE": {
+        bg: "bg_precinct_chaos.jpg", speaker: "ROGUE AGENT",
+        text: "You blew up your career to do the right thing. You and Jax are fugitives, hunting the corrupt from the outside.",
+        flag: "rogue", choices: [{ text: "View Report", next: "RESULTS" }]
+    },
+    "ENDING_KINGPIN": {
+        bg: "bg_vault.jpg", speaker: "KINGPIN",
+        text: "You killed the king and took his crown. You run District 4 now. The eddies flow, but you have no friends left.",
+        flag: "kingpin", choices: [{ text: "View Report", next: "RESULTS" }]
+    },
+    "ENDING_RICH": {
+        bg: "bg_luxury_bar.jpg", speaker: "RETIRED",
+        text: "You took the money and moved to the Orbital Colonies. You are rich, safe, and entirely alone.",
+        flag: "kingpin", choices: [{ text: "View Report", next: "RESULTS" }]
+    },
+
+    // GAME OVERS
+    "GAME_OVER_FIRED": {
+        bg: "bg_precinct_hall.jpg", speaker: "GAME OVER",
+        text: "You surrendered your badge. Without authority, you were nothing. Miller's death went unsolved.",
+        choices: [{ text: "Retry Episode", next: "START" }]
+    },
+    "TIMEOUT_DEATH": {
+        bg: "bg_holding_cell.jpg", speaker: "MISSION FAILED",
+        text: "You hesitated. The assassin finished the job.",
+        choices: [{ text: "Retry Episode", next: "START" }]
+    },
+    "GAME_OVER_COWARD": {
+        bg: "bg_alley.jpg", speaker: "FLATLINED",
+        text: "You ran. Sterling's drones hunted you down in the alley.",
+        choices: [{ text: "Retry Episode", next: "START" }]
+    }
+};
+</script>
+</body>
+</html>
